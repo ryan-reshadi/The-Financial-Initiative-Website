@@ -42,7 +42,7 @@ export const impactStats = [
     desc: 'Across workshops, events, and outreach',
   },
   {
-    value: 10,
+    value: 12,
     suffix: '',
     label: 'Countries Reached',
     desc: 'Growing Globally',
