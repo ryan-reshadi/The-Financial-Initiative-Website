@@ -116,7 +116,7 @@ export default function Footer() {
                 letterSpacing: '0.08em',
               }}
             >
-              Partners
+            Partners
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: 14 }}>
@@ -127,12 +127,15 @@ export default function Footer() {
               </span>
               <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: 14 }}>
                 Civic Capital Lab
-                <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: 14 }}>
+              </span>
+              <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: 14 }}>
                 William Blair
-                  <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: 14 }}>
+              </span>
+              <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: 14 }}>
                 Dodge and Cox
-                    <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: 14 }}>
-               Young Investors Society
+              </span>
+              <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: 14 }}>
+                Young Investors Society
               </span>
             </div>
           </div>
