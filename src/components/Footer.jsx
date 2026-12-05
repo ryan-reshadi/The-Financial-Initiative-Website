@@ -132,7 +132,7 @@ export default function Footer() {
                 William Blair
               </span>
               <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: 14 }}>
-                Dodge and Cox
+                Dodge & Cox
               </span>
               <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: 14 }}>
                 Young Investors Society
