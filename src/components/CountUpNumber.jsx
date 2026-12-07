@@ -7,42 +7,48 @@ function easeOutExpo(t) {
 export default function CountUpNumber({
   value,
   suffix = '',
-  duration = 2000,
+  duration = 1400,
   delay = 0,
-  style,
+  className = '',
 }) {
   const [display, setDisplay] = useState(0);
   const ref = useRef(null);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el) return undefined;
 
-    let rafId;
-    let timeoutId;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    if (reducedMotion.matches || typeof IntersectionObserver === 'undefined') {
+      setDisplay(value);
+      return undefined;
+    }
+
+    let rafId = 0;
+    let timeoutId = 0;
     let started = false;
+
+    const run = () => {
+      const startTime = performance.now();
+
+      const tick = (now) => {
+        const progress = Math.min((now - startTime) / duration, 1);
+        setDisplay(Math.round(easeOutExpo(progress) * value));
+        if (progress < 1) rafId = requestAnimationFrame(tick);
+      };
+
+      rafId = requestAnimationFrame(tick);
+    };
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting || started) return;
         started = true;
         observer.disconnect();
-
-        timeoutId = window.setTimeout(() => {
-          const startTime = performance.now();
-
-          const tick = (now) => {
-            const progress = Math.min((now - startTime) / duration, 1);
-            setDisplay(Math.round(easeOutExpo(progress) * value));
-            if (progress < 1) {
-              rafId = requestAnimationFrame(tick);
-            }
-          };
-
-          rafId = requestAnimationFrame(tick);
-        }, delay);
+        timeoutId = window.setTimeout(run, delay);
       },
-      { threshold: 0.35, rootMargin: '0px 0px -40px 0px' }
+      { threshold: 0.35 }
     );
 
     observer.observe(el);
@@ -55,9 +61,15 @@ export default function CountUpNumber({
   }, [value, duration, delay]);
 
   return (
-    <div ref={ref} style={style}>
-      {display}
-      {suffix}
-    </div>
+    <p ref={ref} className={className}>
+      <span aria-hidden="true">
+        {display}
+        {suffix}
+      </span>
+      <span className="sr-only">
+        {value}
+        {suffix}
+      </span>
+    </p>
   );
 }
