@@ -6,6 +6,33 @@ import { routes } from '../src/data/routes.js';
 
 const contactEmail = 'thefinancialinitiative52@gmail.com';
 
+const decodeHtml = (value) =>
+  value
+    .replaceAll('&amp;', '&')
+    .replaceAll('&quot;', '"')
+    .replaceAll('&#39;', "'")
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>');
+
+function metaContent(html, attribute, name) {
+  const tag = html.match(
+    new RegExp(`<meta\\b[^>]*\\b${attribute}="${name}"[^>]*>`, 'i')
+  )?.[0];
+  const content = tag?.match(/\bcontent="([^"]*)"/i)?.[1];
+  return content === undefined ? undefined : decodeHtml(content);
+}
+
+function linkHref(html, rel) {
+  const tag = html.match(new RegExp(`<link\\b[^>]*\\brel="${rel}"[^>]*>`, 'i'))?.[0];
+  const href = tag?.match(/\bhref="([^"]*)"/i)?.[1];
+  return href === undefined ? undefined : decodeHtml(href);
+}
+
+function titleText(html) {
+  const title = html.match(/<title>([^<]*)<\/title>/i)?.[1];
+  return title === undefined ? undefined : decodeHtml(title);
+}
+
 test.describe('site-wide navigation', () => {
   const pages = [
     ['/', 'Financial Literacy'],
@@ -83,28 +110,87 @@ test.describe('metadata and crawlability', () => {
     }
   });
 
+  test('raw HTML shells carry each route metadata without JavaScript', async ({ request }) => {
+    for (const route of routes) {
+      const response = await request.get(route.path);
+      expect(response.status()).toBe(200);
+      const html = await response.text();
+      const url = route.path === '/' ? `${SITE_URL}/` : `${SITE_URL}${route.path}`;
+
+      expect(titleText(html), `${route.path} title`).toBe(route.title);
+      expect(metaContent(html, 'name', 'description'), `${route.path} description`).toBe(
+        route.description
+      );
+      expect(linkHref(html, 'canonical'), `${route.path} canonical`).toBe(url);
+      expect(metaContent(html, 'property', 'og:title'), `${route.path} og:title`).toBe(
+        route.title
+      );
+      expect(
+        metaContent(html, 'property', 'og:description'),
+        `${route.path} og:description`
+      ).toBe(route.description);
+      expect(metaContent(html, 'property', 'og:url'), `${route.path} og:url`).toBe(url);
+      expect(metaContent(html, 'property', 'og:image'), `${route.path} og:image`).toBe(
+        `${SITE_URL}/og-image.png`
+      );
+      expect(metaContent(html, 'name', 'twitter:card'), `${route.path} twitter:card`).toBe(
+        'summary_large_image'
+      );
+      expect(metaContent(html, 'name', 'twitter:title'), `${route.path} twitter:title`).toBe(
+        route.title
+      );
+      expect(
+        metaContent(html, 'name', 'twitter:description'),
+        `${route.path} twitter:description`
+      ).toBe(route.description);
+      expect(metaContent(html, 'name', 'twitter:image'), `${route.path} twitter:image`).toBe(
+        `${SITE_URL}/og-image.png`
+      );
+    }
+  });
+
   test('leaving a page restores the default metadata when no page replaces it', async ({ page }) => {
-    await page.goto('/programs/investing-101');
-    await expect(page).toHaveTitle('Investing 101 — The Financial Initiative');
+    await page.goto('/');
+    await page.locator('.site-footer').getByRole('link', { name: 'Tools' }).click();
+    await expect(page).toHaveURL(/\/tools$/);
+    await expect(page).toHaveTitle(pageMeta.tools.title);
 
     await page.evaluate(() => {
       window.history.pushState({}, '', '/not-a-page');
       window.dispatchEvent(new PopStateEvent('popstate'));
     });
 
-    await expect(page).toHaveTitle(pageMeta.home.title);
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
-      'content',
-      pageMeta.home.description
-    );
-    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
-      'content',
+    await expect(page, 'title should return to the home default').toHaveTitle(
       pageMeta.home.title
     );
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-      'href',
-      `${SITE_URL}/`
-    );
+    await expect(
+      page.locator('meta[name="description"]'),
+      'description should return to the home default'
+    ).toHaveAttribute('content', pageMeta.home.description);
+    await expect(
+      page.locator('meta[property="og:title"]'),
+      'og:title should return to the home default'
+    ).toHaveAttribute('content', pageMeta.home.title);
+    await expect(
+      page.locator('meta[property="og:description"]'),
+      'og:description should return to the home default'
+    ).toHaveAttribute('content', pageMeta.home.description);
+    await expect(
+      page.locator('meta[property="og:url"]'),
+      'og:url should return to the home default'
+    ).toHaveAttribute('content', `${SITE_URL}/`);
+    await expect(
+      page.locator('meta[name="twitter:title"]'),
+      'twitter:title should return to the home default'
+    ).toHaveAttribute('content', pageMeta.home.title);
+    await expect(
+      page.locator('meta[name="twitter:description"]'),
+      'twitter:description should return to the home default'
+    ).toHaveAttribute('content', pageMeta.home.description);
+    await expect(
+      page.locator('link[rel="canonical"]'),
+      'canonical should return to the home default'
+    ).toHaveAttribute('href', `${SITE_URL}/`);
   });
 
   test('the static shell, social image, sitemap, and robots file expose crawl metadata', async ({ request }) => {

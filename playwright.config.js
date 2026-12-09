@@ -7,7 +7,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL: 'http://127.0.0.1:4175',
     trace: 'on-first-retry',
   },
   projects: [
@@ -24,8 +24,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run dev -- --host 127.0.0.1 --port 4173',
-    url: 'http://127.0.0.1:4173',
-    reuseExistingServer: !process.env.CI,
+    command: 'npm run build && node scripts/serve-dist.mjs 4175',
+    url: 'http://127.0.0.1:4175',
+    reuseExistingServer: false,
+    timeout: 120000,
   },
 });
