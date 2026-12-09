@@ -6,6 +6,8 @@ import {
   NEWSLETTER_NAME,
   newsletterHighlights,
 } from '../data/news';
+import usePageMeta from '../hooks/usePageMeta';
+import { pageMeta } from '../data/siteMeta';
 
 const iconProps = {
   width: 26,
@@ -59,6 +61,8 @@ function HighlightIcon({ index }) {
 }
 
 export default function News() {
+  usePageMeta(pageMeta.news.title, pageMeta.news.description);
+
   return (
     <PageLayout>
       <HeroBanner

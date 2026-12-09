@@ -3,6 +3,8 @@ import CountUpNumber from '../components/CountUpNumber';
 import PageLayout from '../components/PageLayout';
 import Reveal from '../components/Reveal';
 import useMagnetic from '../hooks/useMagnetic';
+import usePageMeta from '../hooks/usePageMeta';
+import { pageMeta } from '../data/siteMeta';
 import { impactStats, partners } from '../data/programs';
 
 const gridLines = [50, 98, 146, 194, 242, 290];
@@ -58,6 +60,8 @@ function PrimaryCta() {
 }
 
 export default function Home() {
+  usePageMeta(pageMeta.home.title, pageMeta.home.description);
+
   return (
     <PageLayout>
       <section className="hero">

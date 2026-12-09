@@ -4,6 +4,8 @@ import HeroBanner from '../components/HeroBanner';
 import Reveal from '../components/Reveal';
 import TeamMember from '../components/TeamMember';
 import { partners } from '../data/programs';
+import usePageMeta from '../hooks/usePageMeta';
+import { pageMeta } from '../data/siteMeta';
 import { teamMembers } from '../data/team';
 
 const missionCards = [
@@ -22,6 +24,8 @@ const missionCards = [
 ];
 
 export default function About() {
+  usePageMeta(pageMeta.about.title, pageMeta.about.description);
+
   return (
     <PageLayout>
       <HeroBanner

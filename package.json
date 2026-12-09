@@ -4,8 +4,10 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "node scripts/generate-crawl-files.mjs && vite",
+    "prebuild": "node scripts/generate-crawl-files.mjs",
     "build": "vite build",
+    "postbuild": "node scripts/prerender-meta.mjs",
     "preview": "vite preview",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui"

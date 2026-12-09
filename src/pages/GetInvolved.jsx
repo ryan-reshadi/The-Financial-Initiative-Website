@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import PageLayout from '../components/PageLayout';
+import usePageMeta from '../hooks/usePageMeta';
+import { pageMeta } from '../data/siteMeta';
 import HeroBanner from '../components/HeroBanner';
 import { CONTACT_EMAIL, programs } from '../data/programs';
 import { buildRequestEmail } from '../lib/requestEmail';
@@ -64,6 +66,8 @@ function labelFor(options, value) {
 }
 
 export default function GetInvolved() {
+  usePageMeta(pageMeta.getInvolved.title, pageMeta.getInvolved.description);
+
   const [searchParams] = useSearchParams();
   const programParam = programFromParam(searchParams.get('program'));
 

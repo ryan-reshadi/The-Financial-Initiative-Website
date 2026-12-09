@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://the-financial-initiative.vercel.app/sitemap.xml

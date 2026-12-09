@@ -3,18 +3,16 @@ import PageLayout from '../components/PageLayout';
 import HeroBanner from '../components/HeroBanner';
 import Reveal from '../components/Reveal';
 import usePageMeta from '../hooks/usePageMeta';
+import { pageMeta, SITE_NAME } from '../data/siteMeta';
 import { programs } from '../data/programs';
-
-const siteDescription =
-  'Empowering communities through financial literacy, inclusive economic education, and accessible resources to build long-term stability and wealth.';
 
 export default function ProgramDetail() {
   const { slug } = useParams();
   const program = programs.find((item) => item.slug === slug);
 
   usePageMeta(
-    program ? `${program.title} — The Financial Initiative` : 'Programs — The Financial Initiative',
-    program ? program.desc : siteDescription
+    program ? `${program.title} — ${SITE_NAME}` : pageMeta.programs.title,
+    program ? program.desc : pageMeta.programs.description
   );
 
   if (!program) return <Navigate to="/programs" replace />;

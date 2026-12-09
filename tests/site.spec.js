@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { buildRequestEmail } from '../src/lib/requestEmail.js';
 import { estimateGrowth } from '../src/lib/finance.js';
+import { pageMeta, SITE_URL } from '../src/data/siteMeta.js';
+import { routes } from '../src/data/routes.js';
 
 const contactEmail = 'thefinancialinitiative52@gmail.com';
 
@@ -42,6 +44,101 @@ test.describe('site-wide navigation', () => {
     await page.getByRole('link', { name: 'Programs' }).last().click();
     await expect(page).toHaveURL(/\/programs$/);
     await expect(page.getByRole('button', { name: 'Open menu' })).toBeVisible();
+  });
+});
+
+test.describe('metadata and crawlability', () => {
+  test('every page sets its title, description, canonical URL, and link preview tags', async ({ page }) => {
+    for (const route of routes) {
+      await page.goto(route.path);
+      const url = `${new URL(page.url()).origin}${route.path}`;
+
+      await expect(page).toHaveTitle(route.title);
+      await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+        'content',
+        route.description
+      );
+      await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+        'content',
+        route.title
+      );
+      await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
+        'content',
+        route.description
+      );
+      await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', url);
+      await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute(
+        'content',
+        route.title
+      );
+      await expect(page.locator('meta[name="twitter:description"]')).toHaveAttribute(
+        'content',
+        route.description
+      );
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+        'content',
+        `${SITE_URL}/og-image.png`
+      );
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', url);
+    }
+  });
+
+  test('leaving a page restores the default metadata when no page replaces it', async ({ page }) => {
+    await page.goto('/programs/investing-101');
+    await expect(page).toHaveTitle('Investing 101 — The Financial Initiative');
+
+    await page.evaluate(() => {
+      window.history.pushState({}, '', '/not-a-page');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+
+    await expect(page).toHaveTitle(pageMeta.home.title);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      'content',
+      pageMeta.home.description
+    );
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+      'content',
+      pageMeta.home.title
+    );
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      `${SITE_URL}/`
+    );
+  });
+
+  test('the static shell, social image, sitemap, and robots file expose crawl metadata', async ({ request }) => {
+    const shellResponse = await request.get('/');
+    expect(shellResponse.status()).toBe(200);
+    const shell = await shellResponse.text();
+    expect(shell).toContain(`<title>${pageMeta.home.title}</title>`);
+    expect(shell).toContain(`content="${pageMeta.home.description}"`);
+    expect(shell).toContain(`href="${SITE_URL}/"`);
+    expect(shell).toContain('name="twitter:card"');
+    expect(shell).toContain(`content="${SITE_URL}/og-image.png"`);
+
+    const imageResponse = await request.get('/og-image.png');
+    expect(imageResponse.status()).toBe(200);
+    expect(imageResponse.headers()['content-type']).toContain('image/png');
+    const image = await imageResponse.body();
+    expect(image.readUInt32BE(16)).toBe(1200);
+    expect(image.readUInt32BE(20)).toBe(630);
+
+    const sitemapResponse = await request.get('/sitemap.xml');
+    expect(sitemapResponse.status()).toBe(200);
+    const sitemap = await sitemapResponse.text();
+    const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+    const expected = routes.map(({ path }) =>
+      path === '/' ? `${SITE_URL}/` : `${SITE_URL}${path}`
+    );
+    expect(locs.sort()).toEqual(expected.sort());
+
+    const robotsResponse = await request.get('/robots.txt');
+    expect(robotsResponse.status()).toBe(200);
+    const robots = await robotsResponse.text();
+    expect(robots).toContain('User-agent: *');
+    expect(robots).toContain('Allow: /');
+    expect(robots).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
   });
 });
 
@@ -337,23 +434,28 @@ test.describe('core journeys and outbound actions', () => {
     await expect(page.getByTestId('compound-result')).toHaveCount(0);
   });
 
-  test('program pages set and restore their metadata', async ({ page }) => {
-    const siteDescription =
-      'Empowering communities through financial literacy, inclusive economic education, and accessible resources to build long-term stability and wealth.';
-
+  test('workshop pages set their own metadata and the programs page replaces it', async ({ page }) => {
     await page.goto('/programs/investing-101');
     await expect(page).toHaveTitle('Investing 101 — The Financial Initiative');
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
       'content',
       /Demystifying the stock market/
     );
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+      'content',
+      'Investing 101 — The Financial Initiative'
+    );
 
     await page.getByRole('link', { name: /All programs/ }).click();
     await expect(page).toHaveURL(/\/programs$/);
-    await expect(page).toHaveTitle('The Financial Initiative');
+    await expect(page).toHaveTitle(pageMeta.programs.title);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
       'content',
-      siteDescription
+      pageMeta.programs.description
+    );
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      /\/programs$/
     );
   });
 

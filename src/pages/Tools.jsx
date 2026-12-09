@@ -4,6 +4,7 @@ import PageLayout from '../components/PageLayout';
 import HeroBanner from '../components/HeroBanner';
 import Reveal from '../components/Reveal';
 import usePageMeta from '../hooks/usePageMeta';
+import { pageMeta } from '../data/siteMeta';
 import { estimateGrowth, splitBudget } from '../lib/finance';
 
 const usd = new Intl.NumberFormat('en-US', {
@@ -403,8 +404,8 @@ export default function Tools() {
   }, [hash]);
 
   usePageMeta(
-    'Money Tools — The Financial Initiative',
-    'Try a 50/30/20 budget splitter and a compound growth estimate. Free tools from The Financial Initiative.'
+    pageMeta.tools.title,
+    pageMeta.tools.description
   );
 
   return (

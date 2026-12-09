@@ -1,6 +1,8 @@
 import PageLayout from '../components/PageLayout';
 import HeroBanner from '../components/HeroBanner';
 import Reveal from '../components/Reveal';
+import usePageMeta from '../hooks/usePageMeta';
+import { pageMeta } from '../data/siteMeta';
 
 const advocacyDocuments = [
   {
@@ -18,6 +20,8 @@ const advocacyDocuments = [
 ];
 
 export default function LegalAdvocacy() {
+  usePageMeta(pageMeta.legalAdvocacy.title, pageMeta.legalAdvocacy.description);
+
   return (
     <PageLayout>
       <HeroBanner

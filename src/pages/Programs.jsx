@@ -2,9 +2,13 @@ import { Link } from 'react-router-dom';
 import PageLayout from '../components/PageLayout';
 import HeroBanner from '../components/HeroBanner';
 import Reveal from '../components/Reveal';
+import usePageMeta from '../hooks/usePageMeta';
+import { pageMeta } from '../data/siteMeta';
 import { programs, CONTACT_EMAIL } from '../data/programs';
 
 export default function Programs() {
+  usePageMeta(pageMeta.programs.title, pageMeta.programs.description);
+
   return (
     <PageLayout>
       <HeroBanner
