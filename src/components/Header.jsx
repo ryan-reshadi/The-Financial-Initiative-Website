@@ -18,6 +18,8 @@ export default function Header() {
   const toggleRef = useRef(null);
   const panelRef = useRef(null);
   const { pathname } = useLocation();
+  const isActive = (to) =>
+    pathname === to || (to === '/programs' && pathname.startsWith('/programs/'));
 
   useEffect(() => {
     setMenuOpen(false);
@@ -56,7 +58,7 @@ export default function Header() {
               key={link.to}
               to={link.to}
               className="nav-link"
-              aria-current={pathname === link.to ? 'page' : undefined}
+              aria-current={isActive(link.to) ? 'page' : undefined}
             >
               {link.label}
             </Link>
@@ -114,7 +116,7 @@ export default function Header() {
               to={link.to}
               className="mobile-menu__link"
               style={{ '--i': index }}
-              aria-current={pathname === link.to ? 'page' : undefined}
+              aria-current={isActive(link.to) ? 'page' : undefined}
             >
               {link.label}
               <span aria-hidden="true">→</span>

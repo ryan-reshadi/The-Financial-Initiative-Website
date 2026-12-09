@@ -34,8 +34,8 @@ export default function Programs() {
                       </li>
                     ))}
                   </ul>
-                  <Link className="link-arrow" to="/get-involved">
-                    Join this workshop
+                  <Link className="link-arrow" to={`/programs/${program.slug}`}>
+                    View this workshop
                     <span className="link-arrow__arrow">→</span>
                   </Link>
                 </article>

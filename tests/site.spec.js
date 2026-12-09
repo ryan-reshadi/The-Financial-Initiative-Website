@@ -64,10 +64,46 @@ test.describe('core journeys and outbound actions', () => {
     await expect(page.getByRole('heading', { level: 3 })).toHaveCount(6);
     await expect(page.getByText('Budgeting & Saving')).toBeVisible();
     await expect(page.getByText('ESG & Sustainable Investing')).toBeVisible();
-    await page.getByRole('link', { name: 'Join this workshop →' }).first().click();
-    await expect(page).toHaveURL(/\/get-involved$/);
-    await page.goto('/programs');
+    await page.getByRole('link', { name: 'View this workshop →' }).first().click();
+    await expect(page).toHaveURL(/\/programs\/budgeting-saving$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Budgeting & Saving' })).toBeVisible();
+    await page.getByRole('link', { name: /All programs/ }).click();
+    await expect(page).toHaveURL(/\/programs$/);
     await expect(page.getByRole('link', { name: 'Email us to get started →' })).toHaveAttribute('href', `mailto:${contactEmail}`);
+  });
+
+  test('each workshop has its own detail page', async ({ page }) => {
+    const workshops = [
+      ['budgeting-saving', 'Budgeting & Saving'],
+      ['investing-101', 'Investing 101'],
+      ['credit-debt', 'Credit & Debt'],
+      ['taxes-income', 'Taxes & Income'],
+      ['esg-investing', 'ESG & Sustainable Investing'],
+    ];
+
+    for (const [slug, title] of workshops) {
+      await page.goto(`/programs/${slug}`);
+      await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'What you leave with' })).toBeVisible();
+      await expect(page.getByRole('link', { name: 'Request this workshop' })).toHaveAttribute(
+        'href',
+        `/get-involved?program=${slug}#contact-form`
+      );
+    }
+  });
+
+  test('unknown workshop slugs return to the programs page', async ({ page }) => {
+    await page.goto('/programs/not-a-workshop');
+    await expect(page).toHaveURL(/\/programs$/);
+    await expect(page.getByRole('heading', { name: 'Programs Built to Empower' })).toBeVisible();
+  });
+
+  test('the Programs nav link stays current on workshop pages', async ({ page }) => {
+    await page.goto('/programs/budgeting-saving');
+    await expect(page.locator('.desktop-nav a[href="/programs"]')).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
   });
 
   test('advocacy documents can be opened and downloaded', async ({ page }) => {
