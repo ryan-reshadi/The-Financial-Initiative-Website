@@ -1,19 +1,21 @@
 import Header from './Header';
 import Footer from './Footer';
-import ScrollEffects from './ScrollEffects';
+
+const pageStyle = {
+  fontFamily: "'Inter', 'Segoe UI', sans-serif",
+  background: '#fff',
+  color: '#0a1628',
+  minHeight: '100vh',
+  display: 'flex',
+  flexDirection: 'column',
+};
 
 export default function PageLayout({ children }) {
   return (
-    <div className="page">
-      <a className="skip-link" href="#main">
-        Skip to content
-      </a>
+    <div style={pageStyle}>
       <Header />
-      <main id="main" className="page__main">
-        {children}
-      </main>
+      <main style={{ flex: 1 }}>{children}</main>
       <Footer />
-      <ScrollEffects />
     </div>
   );
 }

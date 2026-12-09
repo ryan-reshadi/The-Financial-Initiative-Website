@@ -1,149 +1,268 @@
 import { Link } from 'react-router-dom';
 import CountUpNumber from '../components/CountUpNumber';
 import PageLayout from '../components/PageLayout';
-import Reveal from '../components/Reveal';
-import useMagnetic from '../hooks/useMagnetic';
 import { impactStats, partners } from '../data/programs';
-
-const gridLines = [50, 98, 146, 194, 242, 290];
-
-function GrowthGraphic() {
-  return (
-    <div className="hero__graphic" aria-hidden="true">
-      <svg viewBox="0 0 520 380" focusable="false" role="presentation">
-        <g className="curve-grid" stroke="var(--rule-strong)" strokeWidth="1">
-          {gridLines.map((y) => (
-            <line key={y} x1="24" y1={y} x2="496" y2={y} />
-          ))}
-        </g>
-
-        <line x1="24" y1="336" x2="496" y2="336" stroke="var(--ink)" strokeWidth="1.5" />
-
-        <path
-          className="curve-line curve-line--ink"
-          pathLength="1"
-          d="M24 334 C 110 330, 150 310, 210 278 C 268 246, 300 214, 356 170 C 400 136, 448 120, 496 106"
-          fill="none"
-          stroke="var(--ink)"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          opacity="0.35"
-        />
-
-        <path
-          className="curve-line"
-          pathLength="1"
-          d="M24 328 C 96 320, 132 300, 186 262 C 240 224, 268 190, 322 142 C 372 98, 428 76, 496 54"
-          fill="none"
-          stroke="var(--red)"
-          strokeWidth="3.5"
-          strokeLinecap="round"
-        />
-
-        <circle className="curve-dot" cx="496" cy="54" r="5" fill="var(--red)" />
-      </svg>
-    </div>
-  );
-}
-
-function PrimaryCta() {
-  const ref = useMagnetic();
-
-  return (
-    <Link ref={ref} to="/programs" className="btn btn--primary magnetic">
-      Explore Programs
-      <span className="btn__arrow">→</span>
-    </Link>
-  );
-}
 
 export default function Home() {
   return (
     <PageLayout>
-      <section className="hero">
-        <div className="container hero__inner">
-          <div className="hero__copy">
-            <p className="eyebrow eyebrow--red">Student-Led Nonprofit · Est. 2024</p>
-            <h1 className="hero__title">
-              Financial Literacy
-              <br />
-              <em>for Every Student.</em>
-            </h1>
-            <p className="hero__lede">
-              The Financial Initiative delivers free, high-impact workshops on budgeting,
-              investing, credit, and more — directly to students who need it most.
-            </p>
-            <div className="hero__actions">
-              <PrimaryCta />
-              <Link className="btn btn--ghost" to="/get-involved">
-                Get Involved
-              </Link>
-            </div>
+      <section
+        className="motion-hero"
+        style={{
+          background:
+            'linear-gradient(135deg, #0a1628 0%, #0d2347 60%, #1a3a6b 100%)',
+          color: '#fff',
+          padding: '140px 24px 100px',
+          textAlign: 'center',
+          position: 'relative',
+          overflow: 'hidden',
+        }}
+      >
+        <div
+          className="motion-hero__glow"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background:
+              'radial-gradient(ellipse at 60% 40%, rgba(23,162,216,0.15) 0%, transparent 70%)',
+            pointerEvents: 'none',
+          }}
+        />
+        <div className="motion-hero__content" style={{ maxWidth: 760, margin: '0 auto', position: 'relative' }}>
+          <span
+            style={{
+              display: 'inline-block',
+              background: 'rgba(23,162,216,0.15)',
+              border: '1px solid rgba(23,162,216,0.4)',
+              color: '#5bc4f0',
+              borderRadius: 20,
+              padding: '6px 18px',
+              fontSize: 12,
+              fontWeight: 700,
+              letterSpacing: '0.12em',
+              textTransform: 'uppercase',
+              marginBottom: 28,
+            }}
+          >
+            Student-Led Nonprofit · Est. 2024
+          </span>
+          <h1
+            style={{
+              fontSize: 'clamp(2.2rem, 5vw, 3.6rem)',
+              fontWeight: 800,
+              lineHeight: 1.15,
+              marginBottom: 28,
+              letterSpacing: '-0.02em',
+            }}
+          >
+            Financial Literacy
+            <br />
+            <span style={{ color: '#17a2d8' }}>for Every Student.</span>
+          </h1>
+          <p
+            style={{
+              fontSize: 'clamp(1rem, 2vw, 1.2rem)',
+              opacity: 0.75,
+              lineHeight: 1.7,
+              maxWidth: 600,
+              margin: '0 auto 40px',
+            }}
+          >
+            The Financial Initiative delivers free, high-impact workshops on
+            budgeting, investing, credit, and more — directly to students who
+            need it most.
+          </p>
+          <div
+            style={{
+              display: 'flex',
+              gap: 16,
+              justifyContent: 'center',
+              flexWrap: 'wrap',
+            }}
+          >
+            <Link
+              className="motion-button"
+              to="/programs"
+              style={{
+                background: '#17a2d8',
+                color: '#fff',
+                padding: '14px 32px',
+                borderRadius: 8,
+                fontWeight: 700,
+                fontSize: 15,
+                textDecoration: 'none',
+                display: 'inline-block',
+              }}
+            >
+              Explore Programs
+            </Link>
+            <Link
+              className="motion-button motion-button--ghost"
+              to="/get-involved"
+              style={{
+                border: '2px solid rgba(255,255,255,0.35)',
+                color: '#fff',
+                padding: '14px 32px',
+                borderRadius: 8,
+                fontWeight: 700,
+                fontSize: 15,
+                textDecoration: 'none',
+                display: 'inline-block',
+                background: 'rgba(255,255,255,0.05)',
+              }}
+            >
+              Get Involved
+            </Link>
           </div>
-
-          <GrowthGraphic />
         </div>
       </section>
 
-      <section className="section section--warm" aria-labelledby="impact-title">
-        <div className="container">
-          <Reveal as="header" className="section__head">
-            <div>
-              <p className="eyebrow">Our Impact</p>
-              <h2 id="impact-title" className="section__title">
-                Making a Real Difference
-              </h2>
-            </div>
-            <p className="section__note">
-              Free workshops, delivered by students, for students — in classrooms and
-              communities around the world.
-            </p>
-          </Reveal>
-
-          <div className="stats">
+      <section className="motion-section" style={{ background: '#f7f9fc', padding: '80px 24px' }}>
+        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+          <div style={{ textAlign: 'center', marginBottom: 56 }}>
+            <span
+              style={{
+                display: 'inline-block',
+                background: 'rgba(23,162,216,0.1)',
+                border: '1px solid rgba(23,162,216,0.3)',
+                color: '#0d85b5',
+                borderRadius: 20,
+                padding: '5px 16px',
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: '0.1em',
+                textTransform: 'uppercase',
+                marginBottom: 16,
+              }}
+            >
+              Our Impact
+            </span>
+            <h2
+              style={{
+                fontSize: 'clamp(1.8rem,3vw,2.8rem)',
+                fontWeight: 800,
+                color: '#0a1628',
+                margin: 0,
+              }}
+            >
+              Making a Real Difference
+            </h2>
+          </div>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(3, 1fr)',
+              gap: 32,
+            }}
+          >
             {impactStats.map((stat, index) => (
-              <Reveal as="div" className="stat" key={stat.label} delay={index * 70}>
+              <div
+                className="motion-card"
+                key={stat.label}
+                style={{
+                  background: '#fff',
+                  borderRadius: 16,
+                  padding: '36px 28px',
+                  textAlign: 'center',
+                  boxShadow: '0 2px 16px rgba(10,22,40,0.07)',
+                  border: '1px solid #e8edf5',
+                }}
+              >
                 <CountUpNumber
-                  className="stat__value"
                   value={stat.value}
                   suffix={stat.suffix}
                   delay={index * 120}
+                  style={{
+                    fontSize: '3.6rem',
+                    fontWeight: 800,
+                    color: '#17a2d8',
+                    marginBottom: 8,
+                    fontVariantNumeric: 'tabular-nums',
+                  }}
                 />
-                <p className="stat__label">{stat.label}</p>
-                <p className="stat__desc">{stat.desc}</p>
-              </Reveal>
+                <div
+                  style={{
+                    fontSize: '1.15rem',
+                    fontWeight: 700,
+                    color: '#0a1628',
+                    marginBottom: 6,
+                  }}
+                >
+                  {stat.label}
+                </div>
+                <div style={{ fontSize: 13, color: '#7a8ca8' }}>{stat.desc}</div>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="section" aria-labelledby="partners-title">
-        <div className="container">
-          <p className="eyebrow" id="partners-title">
+      <section
+        className="motion-section"
+        style={{ padding: '80px 24px', background: '#fff', textAlign: 'center' }}
+      >
+        <div style={{ maxWidth: 900, margin: '0 auto' }}>
+          <p
+            style={{
+              color: '#7a8ca8',
+              fontWeight: 600,
+              letterSpacing: '0.1em',
+              fontSize: 12,
+              textTransform: 'uppercase',
+              marginBottom: 36,
+            }}
+          >
             Trusted Partners
           </p>
-
-          <ul className="partner-strip">
-            {partners.map((partner) => (
-              <li
-                className="partner-strip__item"
-                key={partner.name}
-                style={{ background: partner.bg }}
+          <div
+            style={{
+              display: 'flex',
+              gap: 40,
+              justifyContent: 'center',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+            }}
+          >
+            {partners.map((p) => (
+              <div
+                key={p.name}
+                style={{
+                  width: 180,
+                  height: 70,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
               >
                 <img
-                  src={partner.img}
-                  alt={partner.name}
-                  loading="lazy"
-                  decoding="async"
+                  className="motion-partner"
+                  src={p.img}
+                  alt={p.name}
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'contain',
+                    display: 'block',
+                    filter: 'grayscale(20%)',
+                  }}
                 />
-              </li>
+              </div>
             ))}
-          </ul>
-
-          <Link className="link-arrow partners-cta" to="/about#partnerships">
-            Learn about our partnerships
-            <span className="link-arrow__arrow">→</span>
-          </Link>
+          </div>
+          <div style={{ marginTop: 36 }}>
+            <Link
+              className="motion-link"
+              to="/about#partnerships"
+              style={{
+                color: '#17a2d8',
+                fontWeight: 700,
+                textDecoration: 'none',
+                fontSize: 14,
+              }}
+            >
+              Learn about our partnerships →
+            </Link>
+          </div>
         </div>
       </section>
     </PageLayout>

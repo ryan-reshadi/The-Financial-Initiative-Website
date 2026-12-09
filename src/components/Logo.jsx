@@ -1,31 +1,35 @@
-const MARKS = {
-  duo: '/brand-mark-duo.png',
-  color: '/brand-emblem-color.png',
-};
-
-export function BrandMark({ size = 38, variant = 'duo' }) {
+export function DollarIcon({ size = 20 }) {
   return (
-    <img
-      src={MARKS[variant] ?? MARKS.duo}
-      alt="The Financial Initiative Logo"
+    <svg
       width={size}
       height={size}
-      className="brand__mark"
-      decoding="async"
-    />
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="#fff"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <line x1="12" y1="1" x2="12" y2="23" />
+      <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+    </svg>
   );
 }
 
-export default function Logo({ variant = 'duo', size = 38, plate = false }) {
-  const mark = <BrandMark size={size} variant={variant} />;
-
+export function LogoMark({ boxSize = 36, iconSize = 20, borderRadius = 8 }) {
   return (
-    <span className="brand">
-      {plate ? <span className="brand__plate">{mark}</span> : mark}
-      <span className="brand__text">
-        <span className="brand__name">The Financial</span>
-        <span className="brand__sub">Initiative</span>
-      </span>
-    </span>
+    <div
+      style={{
+        width: boxSize,
+        height: boxSize,
+        background: '#17a2d8',
+        borderRadius,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <DollarIcon size={iconSize} />
+    </div>
   );
 }

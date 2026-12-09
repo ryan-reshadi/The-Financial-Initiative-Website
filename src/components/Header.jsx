@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import Logo from './Logo';
+import tfiLogo from '../assets/TFI.png';
 import { CONTACT_EMAIL } from '../data/programs';
 
 const navLinks = [
@@ -14,77 +13,159 @@ const navLinks = [
 ];
 
 export default function Header() {
+  const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const toggleRef = useRef(null);
-  const panelRef = useRef(null);
   const { pathname } = useLocation();
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    window.addEventListener('scroll', onScroll);
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
 
-  useEffect(() => {
-    if (!menuOpen) return undefined;
-
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') setMenuOpen(false);
-    };
-    const previousOverflow = document.body.style.overflow;
-
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', onKeyDown);
-    panelRef.current?.focus();
-
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = previousOverflow;
-      toggleRef.current?.focus();
-    };
-  }, [menuOpen]);
+  const navBg = scrolled ? 'rgba(10,22,40,0.97)' : '#0a1628';
 
   return (
-    <>
-      <header className="site-header">
-      <div className="site-header__inner">
-        <Link className="brand-link" to="/" aria-label="The Financial Initiative — Home">
-          <Logo variant="duo" />
+    <nav
+      style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        zIndex: 1000,
+        background: navBg,
+        borderBottom: scrolled ? '1px solid rgba(255,255,255,0.08)' : 'none',
+        boxShadow: scrolled ? '0 2px 24px rgba(0,0,0,0.3)' : 'none',
+        transition: 'background 0.3s, box-shadow 0.3s',
+        padding: '0 24px',
+      }}
+    >
+      <div
+        style={{
+          maxWidth: 1100,
+          margin: '0 auto',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          height: 68,
+        }}
+      >
+        <Link
+          to="/"
+          style={{
+            textDecoration: 'none',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+          }}
+        >
+          <div
+            style={{
+              width: 60,
+              height: 60,
+              borderRadius: '50%',
+              background: '#fff',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}
+          >
+            <img src={tfiLogo} alt="The Financial Initiative Logo" style={{ height: 50 }} />
+          </div>
+          <div>
+            <div
+              style={{
+                color: '#fff',
+                fontWeight: 800,
+                fontSize: 15,
+                lineHeight: 1.1,
+              }}
+            >
+              The Financial
+            </div>
+            <div
+              style={{
+                color: '#17a2d8',
+                fontWeight: 700,
+                fontSize: 11,
+                letterSpacing: '0.1em',
+                textTransform: 'uppercase',
+              }}
+            >
+              Initiative
+            </div>
+          </div>
         </Link>
 
-        <nav className="desktop-nav" aria-label="Primary">
-          {navLinks.map((link) => (
-            <Link
-              key={link.to}
-              to={link.to}
-              className="nav-link"
-              aria-current={pathname === link.to ? 'page' : undefined}
-            >
-              {link.label}
-            </Link>
-          ))}
-          <a className="btn btn--red nav-contact" href={`mailto:${CONTACT_EMAIL}`}>
+        <div
+          className="desktop-nav"
+          style={{ display: 'flex', gap: 4, alignItems: 'center' }}
+        >
+          {navLinks.map((link) => {
+            const active = pathname === link.to;
+            return (
+              <Link
+                key={link.to}
+                to={link.to}
+                style={{
+                  color: active ? '#17a2d8' : 'rgba(255,255,255,0.85)',
+                  fontWeight: active ? 700 : 500,
+                  fontSize: 14,
+                  textDecoration: 'none',
+                  padding: '8px 16px',
+                  borderRadius: 8,
+                  background: active ? 'rgba(23,162,216,0.12)' : 'transparent',
+                  transition: 'all 0.2s',
+                }}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
+          <a
+            href={`mailto:${CONTACT_EMAIL}`}
+            style={{
+              background: '#17a2d8',
+              color: '#fff',
+              padding: '8px 20px',
+              borderRadius: 8,
+              fontWeight: 700,
+              fontSize: 14,
+              textDecoration: 'none',
+              marginLeft: 8,
+            }}
+          >
             Contact
           </a>
-        </nav>
+        </div>
 
         <button
           type="button"
-          className="menu-toggle"
-          ref={toggleRef}
-          onClick={() => setMenuOpen((open) => !open)}
+          className="mobile-menu-btn"
+          onClick={() => setMenuOpen((o) => !o)}
           aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-          aria-expanded={menuOpen}
-          aria-controls="mobile-menu"
+          style={{
+            display: 'none',
+            background: 'none',
+            border: 'none',
+            cursor: 'pointer',
+            color: '#fff',
+            padding: 8,
+          }}
         >
           <svg
-            width="22"
-            height="22"
+            width="24"
+            height="24"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="square"
-            aria-hidden="true"
-            focusable="false"
+            strokeWidth="2.5"
+            strokeLinecap="round"
           >
             {menuOpen ? (
               <>
@@ -102,31 +183,50 @@ export default function Header() {
         </button>
       </div>
 
-        <div className="scroll-progress" aria-hidden="true" />
-      </header>
-
-      {createPortal(
-        <div id="mobile-menu" className={`mobile-menu${menuOpen ? ' is-open' : ''}`}>
-        <nav className="mobile-menu__panel" aria-label="Mobile" ref={panelRef} tabIndex={-1}>
-          {navLinks.map((link, index) => (
+      {menuOpen && (
+        <div
+          style={{
+            background: '#0a1628',
+            borderTop: '1px solid rgba(255,255,255,0.08)',
+            padding: '16px 24px 24px',
+          }}
+        >
+          {navLinks.map((link) => (
             <Link
               key={link.to}
               to={link.to}
-              className="mobile-menu__link"
-              style={{ '--i': index }}
-              aria-current={pathname === link.to ? 'page' : undefined}
+              style={{
+                display: 'block',
+                color: 'rgba(255,255,255,0.85)',
+                fontWeight: 500,
+                fontSize: 15,
+                textDecoration: 'none',
+                padding: '12px 0',
+                borderBottom: '1px solid rgba(255,255,255,0.06)',
+              }}
             >
               {link.label}
-              <span aria-hidden="true">→</span>
             </Link>
           ))}
-          <a className="btn btn--primary mobile-menu__cta" href={`mailto:${CONTACT_EMAIL}`}>
+          <a
+            href={`mailto:${CONTACT_EMAIL}`}
+            style={{
+              display: 'block',
+              marginTop: 16,
+              background: '#17a2d8',
+              color: '#fff',
+              padding: 12,
+              borderRadius: 8,
+              fontWeight: 700,
+              fontSize: 14,
+              textDecoration: 'none',
+              textAlign: 'center',
+            }}
+          >
             Contact Us
           </a>
-        </nav>
-        </div>,
-        document.body
+        </div>
       )}
-    </>
+    </nav>
   );
 }
