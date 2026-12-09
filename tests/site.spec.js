@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { buildRequestEmail } from '../src/lib/requestEmail.js';
 
 const contactEmail = 'thefinancialinitiative52@gmail.com';
 
@@ -135,14 +136,136 @@ test.describe('core journeys and outbound actions', () => {
     await page.getByPlaceholder('School, company, or group (optional)').fill('Example High School');
     await page.getByPlaceholder('How would you like to get involved?').fill('I would like to volunteer.');
     await form.getByRole('button', { name: 'Send Message' }).click();
-    await expect(page.getByRole('heading', { name: 'Message Sent!' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Check your email app' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Copy details' })).toBeVisible();
+    await expect(
+      page.locator('.form-success').getByRole('link', { name: contactEmail })
+    ).toHaveAttribute('href', `mailto:${contactEmail}`);
   });
 
-  test('all contact actions use the organization email address', async ({ page }) => {
+  test('program links preselect the workshop request', async ({ page }) => {
+    await page.goto('/get-involved?program=investing-101#contact-form');
+    await expect(page.getByLabel('Program')).toHaveValue('investing-101');
+    await expect(page.locator('#contact-form')).toBeInViewport();
+  });
+
+  test('request email helper builds a labelled workshop email', () => {
+    const form = {
+      name: 'Taylor Student',
+      email: 'taylor@example.com',
+      org: '',
+      program: 'investing-101',
+      format: 'in-person',
+      preferredMonth: '2026-02',
+      groupSize: '30',
+      message: 'I would like to book this for our class.',
+    };
+    const { subject, body } = buildRequestEmail(form, {
+      programLabel: 'Investing 101',
+      formatLabel: 'In person',
+    });
+
+    expect(subject).toBe('Workshop request — Investing 101 — Taylor Student');
+    expect(body).toContain('Program: Investing 101');
+    expect(body).toContain('Format: In person');
+    expect(body).not.toContain('Organization:');
+
+    const general = buildRequestEmail(
+      { ...form, program: 'general' },
+      { programLabel: 'General question', formatLabel: 'In person' }
+    );
+    expect(general.subject).toBe('Get Involved — Taylor Student');
+    expect(general.body).not.toContain('Program:');
+  });
+
+  test('a workshop request builds a structured email', async ({ page }) => {
+    await page.goto('/get-involved?program=investing-101#contact-form');
+    await page.getByPlaceholder('Your name').fill('Taylor Student');
+    await page.getByPlaceholder('you@email.com').fill('taylor@example.com');
+    await page.getByPlaceholder('School, company, or group (optional)').fill('Example High School');
+    await page.getByLabel('Format').selectOption('in-person');
+    await page.getByLabel('Group size (optional)').fill('30');
+    await page
+      .getByPlaceholder('How would you like to get involved?')
+      .fill('I would like to book this for our 10th grade personal finance class.');
+    await page.getByRole('button', { name: 'Send Message' }).click();
+
+    const href = await page
+      .getByRole('link', { name: 'Open the email app again' })
+      .getAttribute('href');
+    expect(href).toContain('Workshop%20request');
+    expect(href).toContain('Investing%20101');
+    expect(href).toContain('Group%20size%3A%2030');
+  });
+
+  test('general questions use the general subject', async ({ page }) => {
     await page.goto('/get-involved');
-    await expect(page.getByRole('link', { name: 'Request a session →' })).toHaveAttribute('href', `mailto:${contactEmail}`);
+    await page.getByPlaceholder('Your name').fill('Taylor Student');
+    await page.getByPlaceholder('you@email.com').fill('taylor@example.com');
+    await page.getByPlaceholder('How would you like to get involved?').fill('I have a general question.');
+    await page.getByRole('button', { name: 'Send Message' }).click();
+
+    const href = await page
+      .getByRole('link', { name: 'Open the email app again' })
+      .getAttribute('href');
+    expect(href).toContain('Get%20Involved');
+    expect(href).not.toContain('Program%3A');
+  });
+
+  test('group size must be a whole number from 1 to 500', async ({ page }) => {
+    await page.goto('/get-involved');
+    await page.getByPlaceholder('Your name').fill('Taylor Student');
+    await page.getByPlaceholder('you@email.com').fill('taylor@example.com');
+    await page.getByPlaceholder('How would you like to get involved?').fill('A workshop request.');
+
+    const groupSize = page.getByLabel('Group size (optional)');
+    for (const value of ['0', '600']) {
+      await groupSize.fill(value);
+      await page.getByRole('button', { name: 'Send Message' }).click();
+      await expect(page.getByText('Enter a whole number from 1 to 500.')).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Check your email app' })).toHaveCount(0);
+    }
+  });
+
+  test('copy details confirms the copy', async ({ page, context }, testInfo) => {
+    test.skip(testInfo.project.name !== 'chromium', 'Clipboard permissions use desktop Chromium.');
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+
+    await page.goto('/get-involved?program=investing-101#contact-form');
+    await page.getByPlaceholder('Your name').fill('Taylor Student');
+    await page.getByPlaceholder('you@email.com').fill('taylor@example.com');
+    await page.getByPlaceholder('How would you like to get involved?').fill('Please book this workshop.');
+    await page.getByRole('button', { name: 'Send Message' }).click();
+    await page.getByRole('button', { name: 'Copy details' }).click();
+
+    await expect(page.getByText('Copied')).toBeVisible();
+  });
+
+  test('copy details shows selectable details when the clipboard fails', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: () => Promise.reject(new Error('blocked')) },
+      });
+    });
+
+    await page.goto('/get-involved?program=investing-101#contact-form');
+    await page.getByPlaceholder('Your name').fill('Taylor Student');
+    await page.getByPlaceholder('you@email.com').fill('taylor@example.com');
+    await page.getByPlaceholder('How would you like to get involved?').fill('Please book this workshop.');
+    await page.getByRole('button', { name: 'Send Message' }).click();
+    await page.getByRole('button', { name: 'Copy details' }).click();
+
+    const fallback = page.getByLabel('Email details');
+    await expect(fallback).toBeVisible();
+    await expect(fallback).toHaveValue(/Program: Investing 101/);
+  });
+
+  test('workshop actions scroll to the form and other contact actions use email', async ({ page }) => {
+    await page.goto('/get-involved');
+    await expect(page.getByRole('link', { name: 'Request a session →' })).toHaveAttribute('href', '#contact-form');
     await expect(page.getByRole('link', { name: 'Join the team →' })).toHaveAttribute('href', `mailto:${contactEmail}`);
-    await expect(page.getByRole('link', { name: 'Book a session →' })).toHaveAttribute('href', `mailto:${contactEmail}`);
+    await expect(page.getByRole('link', { name: 'Book a session →' })).toHaveAttribute('href', '#contact-form');
     await expect(page.getByRole('link', { name: 'Become a partner →' })).toHaveAttribute('href', `mailto:${contactEmail}`);
   });
 });

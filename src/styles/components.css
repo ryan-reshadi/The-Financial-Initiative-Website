@@ -1487,9 +1487,41 @@ textarea.field__input {
 }
 
 .form-success__text {
+  max-width: 46ch;
   margin: 0;
   color: var(--ink-soft);
   font-size: 0.9375rem;
+  line-height: 1.65;
+}
+
+.form-success__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.form-success__status {
+  min-height: 1.2em;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.form-success__fallback {
+  width: 100%;
+  min-height: 140px;
+  margin-top: 0.5rem;
+  padding: 0.75rem 0.9rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  resize: vertical;
 }
 
 @keyframes success-in {
