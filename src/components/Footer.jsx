@@ -6,6 +6,7 @@ import { CONTACT_EMAIL, partners } from '../data/programs';
 const footerNav = [
   { label: 'Home', to: '/' },
   { label: 'Programs', to: '/programs' },
+  { label: 'Tools', to: '/tools' },
   { label: 'Legal Advocacy', to: '/legal-advocacy' },
   { label: 'About', to: '/about' },
   { label: 'News', to: '/news' },

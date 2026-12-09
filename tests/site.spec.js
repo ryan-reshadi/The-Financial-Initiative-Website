@@ -11,6 +11,7 @@ test.describe('site-wide navigation', () => {
     ['/about', 'About The Financial Initiative'],
     ['/news', 'Stay Informed with Investors Society'],
     ['/get-involved', 'Get Involved'],
+    ['/tools', 'Money Tools'],
   ];
 
   for (const [path, heading] of pages) {
@@ -26,7 +27,7 @@ test.describe('site-wide navigation', () => {
     await page.goto('/');
 
     for (const [path, heading] of pages.slice(1)) {
-      await page.locator('.desktop-nav').getByRole('link', { name: heading === 'Supporting Stronger Financial Education' ? 'Legal Advocacy' : heading === 'Programs Built to Empower' ? 'Programs' : heading === 'About The Financial Initiative' ? 'About' : heading === 'Stay Informed with Investors Society' ? 'News' : 'Get Involved' }).click();
+      await page.locator('.desktop-nav').getByRole('link', { name: heading === 'Supporting Stronger Financial Education' ? 'Legal Advocacy' : heading === 'Programs Built to Empower' ? 'Programs' : heading === 'About The Financial Initiative' ? 'About' : heading === 'Stay Informed with Investors Society' ? 'News' : heading === 'Money Tools' ? 'Tools' : 'Get Involved' }).click();
       await expect(page).toHaveURL(new RegExp(`${path}$`));
       await expect(page.getByRole('heading', { name: heading })).toBeVisible();
     }
@@ -267,5 +268,66 @@ test.describe('core journeys and outbound actions', () => {
     await expect(page.getByRole('link', { name: 'Join the team →' })).toHaveAttribute('href', `mailto:${contactEmail}`);
     await expect(page.getByRole('link', { name: 'Book a session →' })).toHaveAttribute('href', '#contact-form');
     await expect(page.getByRole('link', { name: 'Become a partner →' })).toHaveAttribute('href', `mailto:${contactEmail}`);
+  });
+
+  test('budget tool splits income into needs, wants, and savings', async ({ page }) => {
+    await page.goto('/tools');
+    await page.getByLabel('Monthly take-home pay').fill('3000');
+    await page.getByRole('button', { name: 'Calculate budget' }).click();
+
+    await expect(page.getByText('$1,500', { exact: true })).toBeVisible();
+    await expect(page.getByText('$900', { exact: true })).toBeVisible();
+    await expect(page.getByText('$600', { exact: true })).toBeVisible();
+  });
+
+  test('budget tool accepts zero income and rejects negative income', async ({ page }) => {
+    await page.goto('/tools');
+    const income = page.getByLabel('Monthly take-home pay');
+    const calculate = page.getByRole('button', { name: 'Calculate budget' });
+
+    await income.fill('0');
+    await calculate.click();
+    await expect(page.getByTestId('budget-result')).toContainText('$0');
+
+    await income.fill('-5');
+    await calculate.click();
+    await expect(page.getByText('Enter an amount from 0 to 1,000,000.')).toBeVisible();
+    await expect(page.getByTestId('budget-result')).toHaveCount(0);
+  });
+
+  test('compound tool estimates contributions and growth', async ({ page }) => {
+    await page.goto('/tools');
+    await page.getByLabel('Starting amount').fill('1000');
+    await page.getByLabel('Monthly contribution').fill('100');
+    await page.getByLabel('Annual return (%)').fill('7');
+    await page.getByLabel('Years').fill('10');
+    await page.getByRole('button', { name: 'Estimate growth' }).click();
+
+    await expect(page.getByText('$13,000', { exact: true })).toBeVisible();
+    const totalText = await page.getByTestId('compound-total').innerText();
+    const total = Number(totalText.replace(/[^0-9.]/g, ''));
+    expect(total).toBeGreaterThan(13000);
+    expect(totalText).not.toBe('$0');
+  });
+
+  test('compound tool rejects an out-of-range return', async ({ page }) => {
+    await page.goto('/tools');
+    await page.getByLabel('Annual return (%)').fill('20');
+    await page.getByRole('button', { name: 'Estimate growth' }).click();
+
+    await expect(page.getByText('Enter an annual return from 0 to 15.')).toBeVisible();
+    await expect(page.getByTestId('compound-result')).toHaveCount(0);
+  });
+
+  test('money tools link to their workshops', async ({ page }) => {
+    await page.goto('/tools');
+    const budgetCard = page.locator('.tool').filter({ hasText: 'Budget splitter' });
+
+    await expect(
+      budgetCard.getByRole('link', { name: /From the Budgeting & Saving workshop/ })
+    ).toHaveAttribute('href', '/programs/budgeting-saving');
+    await expect(
+      budgetCard.getByRole('link', { name: /Request this workshop/ })
+    ).toHaveAttribute('href', '/get-involved?program=budgeting-saving#contact-form');
   });
 });

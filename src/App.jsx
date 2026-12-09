@@ -7,6 +7,7 @@ import ProgramDetail from './pages/ProgramDetail';
 import GetInvolved from './pages/GetInvolved';
 import LegalAdvocacy from './pages/LegalAdvocacy';
 import News from './pages/News';
+import Tools from './pages/Tools';
 
 export default function App() {
   return (
@@ -20,6 +21,7 @@ export default function App() {
       <Route path="/about" element={<About />} />
       <Route path="/news" element={<News />} />
       <Route path="/get-involved" element={<GetInvolved />} />
+      <Route path="/tools" element={<Tools />} />
       </Routes>
     </>
   );

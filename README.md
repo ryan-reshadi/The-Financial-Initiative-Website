@@ -5,9 +5,10 @@ Website for The Financial Initiative Nonprofit
 ## Pages
 
 - **Home** — Hero, impact stats, trusted partners
-- **Programs** — Five workshop programs + custom session CTA
+- **Programs** — Five workshop programs with detail pages + custom session CTA
 - **About** — Mission, team cards, partner organizations
 - **Get Involved** — Ways to participate + structured workshop request form (builds an email and opens the mail client, with a copy fallback)
+- **Tools** — Budget splitter and compound growth estimate
 
 ## Development
 
