@@ -5,10 +5,12 @@ Website for The Financial Initiative Nonprofit
 ## Pages
 
 - **Home** — Hero, impact stats, trusted partners
-- **Programs** — Five workshop programs with detail pages + custom session CTA
-- **About** — Mission, team cards, partner organizations
-- **Get Involved** — Ways to participate + structured workshop request form (builds an email and opens the mail client, with a copy fallback)
+- **Programs** — Five workshop programs with detail pages (`/programs/:slug`) + custom session CTA
 - **Tools** — Budget splitter and compound growth estimate
+- **Legal Advocacy** — Advocacy letter and template downloads
+- **About** — Mission, team cards, partner organizations
+- **News** — Substack newsletter links
+- **Get Involved** — Ways to participate + structured workshop request form (builds an email and opens the mail client, with a copy fallback)
 
 ## Development
 

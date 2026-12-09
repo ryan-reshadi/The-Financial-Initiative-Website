@@ -212,15 +212,9 @@ export default function GetInvolved() {
                   </a>
                 </div>
                 <p className="form-success__status">
-                  {copyStatus === 'copied' && (
-                    <span role="status" aria-live="polite">
-                      Copied
-                    </span>
-                  )}
+                  {copyStatus === 'copied' && <span>Copied</span>}
                   {copyStatus === 'failed' && (
-                    <span role="status" aria-live="polite">
-                      Copy failed. Select the details below.
-                    </span>
+                    <span>Copy failed. Select the details below.</span>
                   )}
                 </p>
                 {copyStatus === 'failed' && prepared && (

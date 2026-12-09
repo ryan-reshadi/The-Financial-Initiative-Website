@@ -11,7 +11,9 @@ export default function usePageMeta(title, description) {
 
     return () => {
       document.title = previousTitle;
-      if (meta && previousDescription !== null) meta.setAttribute('content', previousDescription);
+      if (!meta) return;
+      if (previousDescription === null) meta.removeAttribute('content');
+      else meta.setAttribute('content', previousDescription);
     };
   }, [title, description]);
 }

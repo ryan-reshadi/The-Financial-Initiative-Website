@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { buildRequestEmail } from '../src/lib/requestEmail.js';
+import { estimateGrowth } from '../src/lib/finance.js';
 
 const contactEmail = 'thefinancialinitiative52@gmail.com';
 
@@ -317,6 +318,37 @@ test.describe('core journeys and outbound actions', () => {
 
     await expect(page.getByText('Enter an annual return from 0 to 15.')).toBeVisible();
     await expect(page.getByTestId('compound-result')).toHaveCount(0);
+  });
+
+  test('program pages set and restore their metadata', async ({ page }) => {
+    const siteDescription =
+      'Empowering communities through financial literacy, inclusive economic education, and accessible resources to build long-term stability and wealth.';
+
+    await page.goto('/programs/investing-101');
+    await expect(page).toHaveTitle('Investing 101 — The Financial Initiative');
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      'content',
+      /Demystifying the stock market/
+    );
+
+    await page.getByRole('link', { name: /All programs/ }).click();
+    await expect(page).toHaveURL(/\/programs$/);
+    await expect(page).toHaveTitle('The Financial Initiative');
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      'content',
+      siteDescription
+    );
+  });
+
+  test('compound estimate handles a zero return and a zero total', () => {
+    const zeroRate = estimateGrowth({ principal: 1000, monthly: 100, annualRate: 0, years: 10 });
+    expect(zeroRate.contributed).toBe(13000);
+    expect(zeroRate.growth).toBe(0);
+    expect(zeroRate.total).toBe(13000);
+
+    const empty = estimateGrowth({ principal: 0, monthly: 0, annualRate: 7, years: 10 });
+    expect(empty.total).toBe(0);
+    expect(empty.growth).toBe(0);
   });
 
   test('money tools link to their workshops', async ({ page }) => {
