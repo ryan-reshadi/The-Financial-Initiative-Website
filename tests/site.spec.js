@@ -95,6 +95,23 @@ test.describe('core journeys and outbound actions', () => {
     }
   });
 
+  test('budget and investing pages link to their money tools', async ({ page }) => {
+    await page.goto('/programs/budgeting-saving');
+    await page.getByRole('link', { name: /Try the budget splitter/ }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/tools#budget-tool$/);
+    await expect(page.locator('#budget-tool')).toBeFocused();
+
+    await page.goto('/programs/investing-101');
+    await page.getByRole('link', { name: /Try the compound growth estimate/ }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/tools#compound-tool$/);
+    await expect(page.locator('#compound-tool')).toBeFocused();
+
+    await page.goto('/programs/credit-debt');
+    await expect(page.getByRole('link', { name: /Try the/ })).toHaveCount(0);
+  });
+
   test('unknown workshop slugs return to the programs page', async ({ page }) => {
     await page.goto('/programs/not-a-workshop');
     await expect(page).toHaveURL(/\/programs$/);

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import PageLayout from '../components/PageLayout';
 import HeroBanner from '../components/HeroBanner';
 import Reveal from '../components/Reveal';
@@ -42,7 +42,12 @@ function BudgetTool() {
   };
 
   return (
-    <article className="tool" aria-labelledby="budget-tool-title">
+    <article
+      className="tool"
+      id="budget-tool"
+      tabIndex={-1}
+      aria-labelledby="budget-tool-title"
+    >
       <div className="tool__head">
         <p className="eyebrow">50/30/20 rule</p>
         <h2 className="tool__title" id="budget-tool-title">
@@ -201,7 +206,12 @@ function CompoundTool() {
     result && result.total > 0 ? (result.growth / result.total) * 100 : 0;
 
   return (
-    <article className="tool" aria-labelledby="compound-tool-title">
+    <article
+      className="tool"
+      id="compound-tool"
+      tabIndex={-1}
+      aria-labelledby="compound-tool-title"
+    >
       <div className="tool__head">
         <p className="eyebrow">Compound interest</p>
         <h2 className="tool__title" id="compound-tool-title">
@@ -385,6 +395,13 @@ function CompoundTool() {
 }
 
 export default function Tools() {
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (!hash) return;
+    document.getElementById(hash.slice(1))?.focus({ preventScroll: true });
+  }, [hash]);
+
   usePageMeta(
     'Money Tools — The Financial Initiative',
     'Try a 50/30/20 budget splitter and a compound growth estimate. Free tools from The Financial Initiative.'

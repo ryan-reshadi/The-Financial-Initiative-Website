@@ -13,6 +13,10 @@ export const programs = [
       'Track income and expenses.',
       'Start an emergency fund.',
     ],
+    tool: {
+      label: 'Try the budget splitter',
+      to: '/tools#budget-tool',
+    },
   },
   {
     num: '02',
@@ -25,6 +29,10 @@ export const programs = [
       'See how compound interest grows money over time.',
       'Describe risk tolerance and risk versus return.',
     ],
+    tool: {
+      label: 'Try the compound growth estimate',
+      to: '/tools#compound-tool',
+    },
   },
   {
     num: '03',

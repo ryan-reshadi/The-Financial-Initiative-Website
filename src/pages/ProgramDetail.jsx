@@ -46,7 +46,10 @@ export default function ProgramDetail() {
               </Reveal>
             </div>
 
-            <aside className="program-detail__aside" aria-label="Workshop topics and request">
+            <aside
+              className="program-detail__aside"
+              aria-label="Workshop topics, practice, and request"
+            >
               <h2 className="program-detail__aside-title">Topics</h2>
               <ul className="tags">
                 {program.topics.map((topic) => (
@@ -55,6 +58,16 @@ export default function ProgramDetail() {
                   </li>
                 ))}
               </ul>
+
+              {program.tool && (
+                <div className="program-detail__tool">
+                  <p className="program-detail__tool-label">Practice</p>
+                  <Link className="link-arrow" to={program.tool.to}>
+                    {program.tool.label}
+                    <span className="link-arrow__arrow">→</span>
+                  </Link>
+                </div>
+              )}
 
               <div className="program-detail__cta">
                 <Link
